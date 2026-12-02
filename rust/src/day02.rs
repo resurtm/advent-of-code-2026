@@ -2,14 +2,26 @@ use std::{collections::HashMap, fs};
 
 pub fn solve() {
     run("test0");
-    // run("google");
+    run("google");
     run("github");
 }
 
 fn run(test_name: &str) -> (usize, usize) {
     let code = HashMap::from([('r', 0), ('o', 1), ('y', 2), ('g', 3), ('b', 4), ('v', 5)]);
-    let its = read_data(test_name);
-    let (mut pos, mut mov) = (0, 0);
+    let sort = HashMap::from([('r', 0), ('v', 1), ('b', 2), ('g', 3), ('y', 4), ('o', 5)]);
+    let mut its = read_data(test_name);
+    let res0 = calc(&its, &code);
+    its.sort_by(|a, b| sort[a].cmp(&sort[b]));
+    let res1 = calc(&its, &code);
+    println!("--- --- --- --- ---");
+    println!("Test name: {}", test_name);
+    println!("Day 01, part 1: {}", res0);
+    println!("Day 01, part 2: {}", res1);
+    (res0, res1)
+}
+
+fn calc(its: &[char], code: &HashMap<char, usize>) -> usize {
+    let (mut pos, mut mov) = (0usize, 0usize);
     for it in its.iter() {
         if code[it] > pos {
             mov += code[it] - pos;
@@ -20,11 +32,7 @@ fn run(test_name: &str) -> (usize, usize) {
         }
         pos = code[it];
     }
-    println!("--- --- --- --- ---");
-    println!("Test name: {}", test_name);
-    println!("Day 01, part 1: {}", mov);
-    println!("Day 01, part 2: {}", 0);
-    (mov, 0)
+    mov
 }
 
 fn read_data(test_name: &str) -> Vec<char> {
@@ -59,5 +67,15 @@ mod tests {
     #[test]
     fn test_part1_case3() {
         assert_eq!(run("test3").0, 35);
+    }
+
+    #[test]
+    fn test_part2_case0() {
+        assert_eq!(run("test4").1, 32);
+    }
+
+    #[test]
+    fn test_part2_case1() {
+        assert_eq!(run("test5").1, 33);
     }
 }

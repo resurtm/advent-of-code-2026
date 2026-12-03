@@ -15,8 +15,8 @@ fn run(test_name: &str) -> (usize, usize) {
     let res1 = calc(&its, &code);
     println!("--- --- --- --- ---");
     println!("Test name: {}", test_name);
-    println!("Day 01, part 1: {}", res0);
-    println!("Day 01, part 2: {}", res1);
+    println!("Day 02, part 1: {}", res0);
+    println!("Day 02, part 2: {}", res1);
     (res0, res1)
 }
 
@@ -41,7 +41,7 @@ fn read_data(test_name: &str) -> Vec<char> {
         .split("")
         .map(|x| x.trim())
         .filter(|x| !x.is_empty())
-        .map(|x| x.parse::<char>().expect("cannot parse u32"))
+        .map(|x| x.parse::<char>().expect("cannot parse char"))
         .collect()
 }
 

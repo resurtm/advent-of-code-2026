@@ -1,7 +1,6 @@
 use std::{collections::HashMap, fs};
 
 pub fn solve() {
-    run("test0");
     run("google");
     run("github");
 }

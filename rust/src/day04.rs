@@ -32,11 +32,19 @@ impl Solution {
     }
 
     pub fn run(&self) -> (usize, usize) {
+        // part 1
         let mut res0 = 0;
-        let res1 = 0;
         for it in self.its.iter() {
             res0 += Self::calc(it);
         }
+
+        // part 2
+        let mut st = String::new();
+        for it in self.its.iter() {
+            st.push_str(it);
+        }
+        let res1 = Self::calc(&st);
+
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
         println!("Day 04, part 1: {}", res0);
@@ -63,5 +71,10 @@ mod tests {
     #[test]
     fn test_part1_test0() {
         assert_eq!(Solution::new("test0".into()).run().0, 16);
+    }
+
+    #[test]
+    fn test_part2_test1() {
+        assert_eq!(Solution::new("test1".into()).run().1, 16);
     }
 }

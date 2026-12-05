@@ -1,2 +1,3 @@
-data
+data/**/github.txt
+data/**/google.txt
 rust/target

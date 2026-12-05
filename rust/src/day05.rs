@@ -12,13 +12,26 @@ struct Solution {
 }
 
 impl Solution {
-    fn btn_push(&mut self, level: usize, val: usize) {
+    fn btn_push_part1(&mut self, level: usize, val: usize) {
         self.combs.insert(val);
         if level >= 3 {
             return;
         }
         for idx in 0..self.its.len() {
-            self.btn_push(level + 1, Self::next_val(&self.its[idx], val));
+            self.btn_push_part1(level + 1, Self::next_val(&self.its[idx], val));
+        }
+    }
+
+    fn btn_push_part2(&mut self, val: usize) {
+        for idx in 0..self.its.len() {
+            let mut next_val = Self::next_val(&self.its[idx], val);
+            if next_val.to_string().len() >= 5 {
+                next_val = val;
+            }
+            if !self.combs.contains(&next_val) {
+                self.combs.insert(next_val);
+                self.btn_push_part2(next_val);
+            }
         }
     }
 
@@ -66,9 +79,11 @@ impl Solution {
     }
 
     pub fn run(&mut self) -> (usize, usize) {
-        self.btn_push(0, 0);
+        self.btn_push_part1(0, 0);
         let res0 = self.combs.iter().sum::<usize>();
-        let res1 = 0;
+        self.combs.clear();
+        self.btn_push_part2(0);
+        let res1 = self.combs.iter().sum::<usize>();
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
         println!("Day 05, part 1: {}", res0);

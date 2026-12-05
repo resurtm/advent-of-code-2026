@@ -18,63 +18,50 @@ impl Solution {
             return;
         }
         for idx in 0..self.its.len() {
-            let it = &self.its[idx];
-            let head = it.chars().nth(0).unwrap_or('_');
-            if head == '*' {
-                self.btn_push(
-                    level + 1,
-                    val * it
-                        .trim_prefix("*")
-                        .parse::<usize>()
-                        .expect("invalid * button"),
-                );
-            } else if head == '/' {
-                self.btn_push(
-                    level + 1,
-                    val / it
-                        .trim_prefix("/")
-                        .parse::<usize>()
-                        .expect("invalid / button"),
-                );
-            } else if it.chars().nth(1).unwrap_or('_') == '-'
-                && it.chars().nth(2).unwrap_or('_') == '>'
-            {
-                let parts = it.split("->").collect::<Vec<&str>>();
-                self.btn_push(
-                    level + 1,
-                    val.to_string()
-                        .replace(parts[0], parts[1])
-                        .parse::<usize>()
-                        .expect("invalid -> button"),
-                );
-            } else if it == "oct" {
-                self.btn_push(
-                    level + 1,
-                    format!("{:o}", val)
-                        .parse::<usize>()
-                        .expect("invalid oct button"),
-                );
-            } else if it == "bksp" {
-                let mut rem = val.to_string();
-                if rem != "0" {
-                    rem.pop();
-                }
-                self.btn_push(
-                    level + 1,
-                    if rem.is_empty() {
-                        0
-                    } else {
-                        rem.parse::<usize>().expect("invalid bksp button")
-                    },
-                );
-            } else {
-                let mut add = val.to_string();
-                if add == "0" {
-                    add.pop();
-                }
-                add.push_str(it);
-                self.btn_push(level + 1, add.parse::<usize>().expect("invalid num button"));
+            self.btn_push(level + 1, Self::next_val(&self.its[idx], val));
+        }
+    }
+
+    fn next_val(it: &str, val: usize) -> usize {
+        let head = it.chars().nth(0).unwrap_or('_');
+        if head == '*' {
+            val * it
+                .trim_prefix("*")
+                .parse::<usize>()
+                .expect("invalid * button")
+        } else if head == '/' {
+            val / it
+                .trim_prefix("/")
+                .parse::<usize>()
+                .expect("invalid / button")
+        } else if it.chars().nth(1).unwrap_or('_') == '-' && it.chars().nth(2).unwrap_or('_') == '>'
+        {
+            let parts = it.split("->").collect::<Vec<&str>>();
+            val.to_string()
+                .replace(parts[0], parts[1])
+                .parse::<usize>()
+                .expect("invalid -> button")
+        } else if it == "oct" {
+            format!("{:o}", val)
+                .parse::<usize>()
+                .expect("invalid oct button")
+        } else if it == "bksp" {
+            let mut rem = val.to_string();
+            if rem != "0" {
+                rem.pop();
             }
+            if rem.is_empty() {
+                0
+            } else {
+                rem.parse::<usize>().expect("invalid bksp button")
+            }
+        } else {
+            let mut add = val.to_string();
+            if add == "0" {
+                add.pop();
+            }
+            add.push_str(it);
+            add.parse::<usize>().expect("invalid num button")
         }
     }
 
@@ -113,5 +100,10 @@ mod tests {
     #[test]
     fn test_part1_test0() {
         assert_eq!(Solution::new("test0".into()).run().0, 4268);
+    }
+
+    #[test]
+    fn test_part2_test0() {
+        assert_eq!(Solution::new("test0".into()).run().1, 35332647);
     }
 }

@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap, HashSet, VecDeque},
+    collections::{HashMap, HashSet, VecDeque, hash_map::Entry},
     fs,
 };
 
@@ -26,53 +26,41 @@ impl Solution {
     }
 
     fn bfs(&mut self) -> usize {
-        for start in self.its.keys() {
-            let mut viz = HashSet::new();
-            viz.insert(*start);
-
-            let mut q = VecDeque::new();
-            for &it in self.its[start].iter() {
-                viz.insert(it);
-                q.push_back(it);
-            }
-            let mut level = 1usize;
-
-            loop {
-                let mut qn = VecDeque::new();
-
-                for curr in q.iter() {
-                    self.max
-                        .entry(*curr)
-                        .and_modify(|e| {
-                            *e = (*e).max(level);
-                        })
-                        .or_insert(level);
-
-                    for &it in self.its[curr].iter() {
-                        if !viz.contains(&it) {
-                            viz.insert(it);
-                            qn.push_back(it);
-                        }
-                    }
-                }
-
-                if qn.is_empty() {
-                    break;
-                }
-
-                q = qn;
-                level += 1;
+        let starts: Vec<usize> = self.its.keys().copied().collect();
+        for start in starts {
+            for (it, dist) in self.dist(start) {
+                self.max
+                    .entry(it)
+                    .and_modify(|e| *e = (*e).max(dist))
+                    .or_insert(dist);
             }
         }
+        self.max
+            .iter()
+            .fold((0, usize::MAX), |(center, max), (&it, &dist)| {
+                if dist < max {
+                    (it, dist)
+                } else {
+                    (center, max)
+                }
+            })
+            .0
+    }
 
-        let (mut center, mut max) = (0, usize::MAX);
-        for (&i, &x) in self.max.iter() {
-            if x < max {
-                center = i;
-                max = x;
+    fn dist(&self, start: usize) -> HashMap<usize, usize> {
+        let (mut dist, mut q) = (HashMap::new(), VecDeque::new());
+        dist.insert(start, 0);
+        q.push_back(start);
+        while let Some(u) = q.pop_front() {
+            let next = dist[&u] + 1;
+            for &it in &self.its[&u] {
+                if let Entry::Vacant(e) = dist.entry(it) {
+                    e.insert(next);
+                    q.push_back(it);
+                }
             }
         }
-        center
+        dist
     }
 
     pub fn new(test_name: String) -> Self {

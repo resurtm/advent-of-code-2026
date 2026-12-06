@@ -4,9 +4,8 @@ use std::{
 };
 
 pub fn solve() {
-    Solution::new("test0".into()).run();
-    // Solution::new("google".into()).run();
-    // Solution::new("github".into()).run();
+    Solution::new("google".into()).run();
+    Solution::new("github".into()).run();
 }
 
 struct Solution {
@@ -16,14 +15,18 @@ struct Solution {
 }
 
 impl Solution {
-    pub fn run(&mut self) -> (usize, usize) {
+    pub fn run(&mut self) -> (usize, (isize, isize)) {
         let res0 = self.bfs();
-        let res1 = 0;
-        dbg!(self.coords());
+        let res1 = Self::find(
+            &self.coords(),
+            [(1, (47, 30)), (2, (29, 59)), (3, (56, 35))],
+            2026,
+        )
+        .unwrap_or((-1, -1));
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
         println!("Day 06, part 1: {}", res0);
-        println!("Day 06, part 2: {}", res1);
+        println!("Day 06, part 2: {:?}", res1);
         (res0, res1)
     }
 
@@ -91,6 +94,42 @@ impl Solution {
             .collect()
     }
 
+    fn find(
+        coords: &HashMap<usize, (isize, isize)>,
+        calibr: [(usize, (isize, isize)); 3],
+        target: usize,
+    ) -> Option<(isize, isize)> {
+        let ops: [fn(isize, isize) -> (isize, isize); 8] = [
+            |x, y| (x, y),
+            |x, y| (x, -y),
+            |x, y| (-x, y),
+            |x, y| (-x, -y),
+            |x, y| (y, x),
+            |x, y| (y, -x),
+            |x, y| (-y, x),
+            |x, y| (-y, -x),
+        ];
+
+        let (id0, pos0) = calibr[0];
+        let coord0 = coords[&id0];
+
+        for op in ops {
+            let aft0 = op(coord0.0, coord0.1);
+            let diff = (pos0.0 - aft0.0, pos0.1 - aft0.1);
+
+            let map = |coord: (isize, isize)| {
+                let aft = op(coord.0, coord.1);
+                (aft.0 + diff.0, aft.1 + diff.1)
+            };
+
+            if calibr.iter().all(|&(idc, posc)| map(coords[&idc]) == posc) {
+                return Some(map(coords[&target]));
+            }
+        }
+
+        None
+    }
+
     pub fn new(test_name: String) -> Self {
         let inp = fs::read_to_string(format!("../data/day06/{}.txt", test_name))
             .expect("cannot read input data")
@@ -129,5 +168,17 @@ mod tests {
     #[test]
     fn test_part1_test0() {
         assert_eq!(Solution::new("test0".into()).run().0, 6);
+    }
+
+    #[test]
+    fn test_part2_test0() {
+        assert_eq!(
+            Solution::find(
+                &Solution::new("test0".into()).coords(),
+                [(1, (11, 20)), (2, (10, 22)), (3, (12, 20))],
+                7,
+            ),
+            Some((12, 22)),
+        );
     }
 }

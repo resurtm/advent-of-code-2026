@@ -1,20 +1,17 @@
-use std::{
-    collections::{HashMap, HashSet},
-    fs,
-};
+use std::{collections::HashMap, fs};
 
 pub fn solve() {
-    Solution::new("test0".into()).run();
-    // Solution::new("google".into()).run();
-    // Solution::new("github".into()).run();
+    Solution::new("google".into()).run();
+    Solution::new("github".into()).run();
 }
 
 struct Solution {
     test_name: String,
-    its: HashMap<String, HashSet<Pos>>,
+    its: HashMap<String, Vec<Pos>>,
+    pos: HashMap<String, (isize, isize)>,
 }
 
-#[derive(Hash, Eq, PartialEq, Debug)]
+#[derive(Hash, Eq, PartialEq, Debug, Clone)]
 enum Pos {
     Exact((isize, isize)),
     Delta(String, (isize, isize)),
@@ -23,15 +20,39 @@ enum Pos {
 }
 
 impl Solution {
-    pub fn run(&self) -> (usize, usize) {
-        let res0 = 0;
-        let res1 = 0;
-        dbg!(&self.its);
+    pub fn run(&mut self) -> ((isize, isize), (isize, isize)) {
+        self.dfs("SHOVEL");
+        let res0 = self.pos["SHOVEL"];
+        let res1 = (0, 0);
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
-        println!("Day 07, part 1: {}", res0);
-        println!("Day 07, part 2: {}", res1);
+        println!("Day 07, part 1: {:?}", res0);
+        println!("Day 07, part 2: {:?}", res1);
         (res0, res1)
+    }
+
+    fn dfs(&mut self, name: &str) {
+        for idx in 0..self.its[name].len() {
+            match self.its[name][idx].clone() {
+                Pos::Exact(p) => {
+                    self.pos.insert(name.into(), p);
+                }
+                Pos::Delta(o, p) => {
+                    self.dfs(&o);
+                    let po = self.pos[&o];
+                    self.pos.insert(name.into(), (po.0 + p.0, po.1 + p.1));
+                }
+                Pos::Middle(a, b) => {
+                    self.dfs(&a);
+                    self.dfs(&b);
+                    let pa = self.pos[&a];
+                    let pb = self.pos[&b];
+                    self.pos
+                        .insert(name.into(), ((pb.0 + pa.0) / 2, (pb.1 + pa.1) / 2));
+                }
+                _ => {}
+            }
+        }
     }
 
     pub fn new(test_name: String) -> Self {
@@ -68,10 +89,14 @@ impl Solution {
             })
             .filter(|x| !matches!(x.1, Pos::Noop))
             .fold(HashMap::new(), |mut acc, x| {
-                acc.entry(x.0).or_insert_with(HashSet::new).insert(x.1);
+                acc.entry(x.0).or_insert_with(Vec::new).push(x.1);
                 acc
             });
-        Self { test_name, its }
+        Self {
+            test_name,
+            its,
+            pos: HashMap::new(),
+        }
     }
 }
 
@@ -81,6 +106,6 @@ mod tests {
 
     #[test]
     fn test_part1_test0() {
-        assert_eq!(Solution::new("test0".into()).run().0, 6);
+        assert_eq!(Solution::new("test0".into()).run().0, (10185, 13797));
     }
 }

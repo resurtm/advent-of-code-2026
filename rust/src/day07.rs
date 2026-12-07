@@ -1,3 +1,4 @@
+use nalgebra::{DMatrix, DVector};
 use std::{collections::HashMap, fs};
 
 pub fn solve() {
@@ -23,7 +24,7 @@ impl Solution {
     pub fn run(&mut self) -> ((isize, isize), (isize, isize)) {
         self.dfs("SHOVEL");
         let res0 = self.pos["SHOVEL"];
-        let res1 = (0, 0);
+        let res1 = self.linear("X").unwrap_or((0, 0));
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
         println!("Day 07, part 1: {:?}", res0);
@@ -53,6 +54,55 @@ impl Solution {
                 _ => {}
             }
         }
+    }
+
+    fn linear(&self, target: &str) -> Option<(isize, isize)> {
+        fn id(ids: &mut HashMap<String, usize>, name: &str) -> usize {
+            let next = ids.len();
+            *ids.entry(name.to_string()).or_insert(next)
+        }
+
+        let (mut ids, mut eqs) = (HashMap::new(), Vec::new());
+        for (name, its) in &self.its {
+            let n = id(&mut ids, name);
+            for it in its {
+                match it {
+                    Pos::Exact((x, y)) => {
+                        eqs.push((vec![(n, 1.0)], *x as f64, *y as f64));
+                    }
+                    Pos::Delta(o, (ox, oy)) => {
+                        let o = id(&mut ids, o);
+                        eqs.push((vec![(n, 1.0), (o, -1.0)], *ox as f64, *oy as f64));
+                    }
+                    Pos::Middle(a, b) => {
+                        let a = id(&mut ids, a);
+                        let b = id(&mut ids, b);
+                        eqs.push((vec![(n, 2.0), (a, -1.0), (b, -1.0)], 0.0, 0.0));
+                    }
+                    _ => {}
+                }
+            }
+        }
+
+        let target = *ids.get(target)?;
+
+        let mut mat = DMatrix::<f64>::zeros(eqs.len(), ids.len());
+        let mut bx = DVector::<f64>::zeros(eqs.len());
+        let mut by = DVector::<f64>::zeros(eqs.len());
+
+        for (i, (row, x, y)) in eqs.iter().enumerate() {
+            for &(j, coeff) in row {
+                mat[(i, j)] = coeff;
+            }
+            bx[i] = *x;
+            by[i] = *y;
+        }
+
+        let svd = mat.svd(true, true);
+        let x = svd.solve(&bx, 1e-9).ok()?;
+        let y = svd.solve(&by, 1e-9).ok()?;
+
+        Some((x[target].round() as isize, y[target].round() as isize))
     }
 
     pub fn new(test_name: String) -> Self {

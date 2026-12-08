@@ -5,5 +5,6 @@ fn main() {
     // aoc26::day04::solve();
     // aoc26::day05::solve();
     // aoc26::day06::solve();
-    aoc26::day07::solve();
+    // aoc26::day07::solve();
+    aoc26::day08::solve();
 }

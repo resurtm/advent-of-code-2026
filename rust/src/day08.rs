@@ -1,9 +1,9 @@
 use std::fs;
 
 pub fn solve() {
-    Solution::new("test0".into()).run();
-    // Solution::new("google".into()).run();
-    // Solution::new("github".into()).run();
+    // Solution::new("test0".into()).run();
+    Solution::new("google".into()).run();
+    Solution::new("github".into()).run();
 }
 
 struct Solution {
@@ -15,18 +15,25 @@ struct Solution {
 
 impl Solution {
     pub fn run(&self) -> (String, String) {
-        let res0 = String::new();
+        let res0 = self.part1();
         let res1 = String::new();
-
-        dbg!(&self.seed);
-        dbg!(&self.pw_start);
-        dbg!(&self.pw_len);
-
         println!("--- --- --- --- ---");
         println!("Test name: {}", self.test_name);
-        println!("Day 08, part 1: {:?}", res0);
-        println!("Day 08, part 2: {:?}", res1);
+        println!("Day 08, part 1: {}", res0);
+        println!("Day 08, part 2: {}", res1);
         (res0, res1)
+    }
+
+    fn part1(&self) -> String {
+        let mut pw = self.seed.clone();
+        let mut step = 0;
+        while pw.len() < self.pw_start + self.pw_len {
+            let curr = &pw[step..2 * step + 1];
+            let curr = curr.chars().rev().collect::<String>();
+            pw.push_str(&curr);
+            step += 1;
+        }
+        pw[self.pw_start - 1..self.pw_start - 1 + self.pw_len].into()
     }
 
     pub fn new(test_name: String) -> Self {
